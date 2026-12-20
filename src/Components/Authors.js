@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button, Form, Alert } from 'react-bootstrap';
 import { authorsEndpoint } from '../config';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const emptyAuthor = {
   name: '',
@@ -14,6 +15,7 @@ const emptyAuthor = {
 const authorId = (author) => author.id ?? author.user_id;
 
 const Authors = () => {
+  const { t } = useLanguage();
   const [authors, setAuthors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -46,7 +48,7 @@ const Authors = () => {
       setError(null);
     } catch (err) {
       console.error('Failed to fetch authors:', err);
-      setError('Failed to load authors. Please try again later.');
+      setError(t('authors.loadError'));
     } finally {
       setLoading(false);
     }
@@ -112,22 +114,31 @@ const Authors = () => {
 
       if (!response.ok) {
         throw new Error(
-          await errorMessage(response, `HTTP error! status: ${response.status}`)
+          await errorMessage(
+            response,
+            t('authors.httpError', { status: response.status })
+          )
         );
       }
 
       setShowForm(false);
-      setNotice(editingId ? 'Author updated.' : 'Author added.');
+      setNotice({
+        variant: 'success',
+        text: t(editingId ? 'authors.updated' : 'authors.added'),
+      });
       await fetchAuthors();
     } catch (err) {
-      setNotice(`Could not save author: ${err.message}`);
+      setNotice({
+        variant: 'danger',
+        text: t('authors.saveError', { message: err.message }),
+      });
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (author) => {
-    if (!window.confirm(`Delete ${author.name}?`)) return;
+    if (!window.confirm(t('authors.deleteConfirm', { name: author.name }))) return;
 
     setNotice(null);
     try {
@@ -138,46 +149,53 @@ const Authors = () => {
 
       if (!response.ok) {
         throw new Error(
-          await errorMessage(response, `HTTP error! status: ${response.status}`)
+          await errorMessage(
+            response,
+            t('authors.httpError', { status: response.status })
+          )
         );
       }
 
-      setNotice('Author deleted.');
+      setNotice({ variant: 'success', text: t('authors.deleted') });
       await fetchAuthors();
     } catch (err) {
-      setNotice(`Could not delete author: ${err.message}`);
+      setNotice({
+        variant: 'danger',
+        text: t('authors.deleteError', { message: err.message }),
+      });
     }
   };
 
   if (loading) {
-    return <div className="loading-message">Loading authors...</div>;
+    return <div className="loading-message">{t('authors.loading')}</div>;
   }
 
   return (
     <div className="authors-container">
       <div className="d-flex justify-content-between align-items-center">
-        <h2>All Authors</h2>
-        <Button variant="primary" onClick={showCreateForm}>Add author</Button>
+        <h2>{t('authors.allTitle')}</h2>
+        <Button variant="primary" onClick={showCreateForm}>{t('authors.add')}</Button>
       </div>
 
       {notice && (
         <Alert
           className="mt-3"
-          variant={notice.startsWith('Could not') ? 'danger' : 'success'}
+          variant={notice.variant}
+          closeLabel={t('common.close')}
           onClose={() => setNotice(null)}
           dismissible
         >
-          {notice}
+          {notice.text}
         </Alert>
       )}
 
-      {error && <Alert className="mt-3" variant="danger">Error: {error}</Alert>}
+      {error && <Alert className="mt-3" variant="danger">{error}</Alert>}
 
       {showForm && (
         <Form className="mt-3 mb-4" onSubmit={handleSubmit}>
-          <h4>{editingId ? 'Edit author' : 'New author'}</h4>
+          <h4>{t(editingId ? 'authors.editTitle' : 'authors.newTitle')}</h4>
           <Form.Group className="mb-2" controlId="authorName">
-            <Form.Label>Name</Form.Label>
+            <Form.Label>{t('authors.name')}</Form.Label>
             <Form.Control
               name="name"
               value={form.name}
@@ -186,7 +204,7 @@ const Authors = () => {
             />
           </Form.Group>
           <Form.Group className="mb-2" controlId="authorEmail">
-            <Form.Label>Email</Form.Label>
+            <Form.Label>{t('authors.email')}</Form.Label>
             <Form.Control
               type="email"
               name="email"
@@ -196,7 +214,7 @@ const Authors = () => {
             />
           </Form.Group>
           <Form.Group className="mb-2" controlId="authorLocation">
-            <Form.Label>Location (letters only, no spaces)</Form.Label>
+            <Form.Label>{t('authors.location')}</Form.Label>
             <Form.Control
               name="location"
               value={form.location}
@@ -206,7 +224,7 @@ const Authors = () => {
             />
           </Form.Group>
           <Form.Group className="mb-2" controlId="authorGithub">
-            <Form.Label>GitHub username</Form.Label>
+            <Form.Label>{t('authors.github')}</Form.Label>
             <Form.Control
               name="github"
               value={form.github}
@@ -215,7 +233,7 @@ const Authors = () => {
             />
           </Form.Group>
           <Form.Group className="mb-2" controlId="authorTwitter">
-            <Form.Label>Twitter username</Form.Label>
+            <Form.Label>{t('authors.twitter')}</Form.Label>
             <Form.Control
               name="twitter"
               value={form.twitter}
@@ -224,7 +242,7 @@ const Authors = () => {
             />
           </Form.Group>
           <Form.Group className="mb-3" controlId="authorArticle">
-            <Form.Label>Latest article published</Form.Label>
+            <Form.Label>{t('authors.latestArticle')}</Form.Label>
             <Form.Control
               name="latest_article_published"
               value={form.latest_article_published}
@@ -234,7 +252,7 @@ const Authors = () => {
           </Form.Group>
           <div className="d-flex gap-2">
             <Button type="submit" variant="success" disabled={saving}>
-              {saving ? 'Saving...' : 'Save'}
+              {saving ? t('authors.saving') : t('authors.save')}
             </Button>
             <Button
               type="button"
@@ -242,7 +260,7 @@ const Authors = () => {
               onClick={() => setShowForm(false)}
               disabled={saving}
             >
-              Cancel
+              {t('authors.cancel')}
             </Button>
           </div>
         </Form>
@@ -252,13 +270,13 @@ const Authors = () => {
         <table className="authors-table">
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Location</th>
-              <th>GitHub</th>
-              <th>Twitter</th>
-              <th>Latest Article</th>
-              <th>Actions</th>
+              <th>{t('authors.tableName')}</th>
+              <th>{t('authors.tableEmail')}</th>
+              <th>{t('authors.tableLocation')}</th>
+              <th>{t('authors.tableGithub')}</th>
+              <th>{t('authors.tableTwitter')}</th>
+              <th>{t('authors.tableLatest')}</th>
+              <th>{t('authors.tableActions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -293,14 +311,14 @@ const Authors = () => {
                       variant="outline-primary"
                       onClick={() => showEditForm(author)}
                     >
-                      Edit
+                      {t('authors.edit')}
                     </Button>
                     <Button
                       size="sm"
                       variant="outline-danger"
                       onClick={() => handleDelete(author)}
                     >
-                      Delete
+                      {t('authors.delete')}
                     </Button>
                   </div>
                 </td>
@@ -309,7 +327,7 @@ const Authors = () => {
           </tbody>
         </table>
       ) : (
-        <p>No authors found. Use "Add author" to create the first one.</p>
+        <p>{t('authors.empty')}</p>
       )}
     </div>
   );

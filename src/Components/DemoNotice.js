@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Button } from 'react-bootstrap';
+import { useLanguage } from '../i18n/LanguageContext';
 
 const DemoNotice = ({ onOpenPrivacy }) => {
   const [show, setShow] = useState(true);
+  const { t } = useLanguage();
 
   if (!show) return null;
 
@@ -10,23 +12,19 @@ const DemoNotice = ({ onOpenPrivacy }) => {
     <div className="demo-notice" role="note">
       <span className="demo-notice__icon" aria-hidden="true">⚠️</span>
       <div className="demo-notice__body">
-        <p className="demo-notice__title">Demo application — test data only</p>
-        <p className="demo-notice__text">
-          Please don't enter real names, email addresses, passwords or other
-          sensitive information, and never share your login token. Anything you
-          add here may be visible to other people using this demo.
-        </p>
+        <p className="demo-notice__title">{t('demoNotice.title')}</p>
+        <p className="demo-notice__text">{t('demoNotice.text')}</p>
         <div className="demo-notice__actions">
           <Button size="sm" variant="outline-dark" onClick={onOpenPrivacy}>
-            Privacy policy
+            {t('footer.privacyPolicy')}
           </Button>
           <button
             type="button"
             className="demo-notice__dismiss"
             onClick={() => setShow(false)}
-            aria-label="Dismiss notice"
+            aria-label={t('demoNotice.dismissAria')}
           >
-            Dismiss
+            {t('demoNotice.dismiss')}
           </button>
         </div>
       </div>

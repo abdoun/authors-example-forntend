@@ -1,90 +1,115 @@
-import React from 'react';
-import { Button, Modal } from 'react-bootstrap';
+import React from "react";
+import { Button, Modal } from "react-bootstrap";
+import { PRIVACY_LANGUAGES, PRIVACY_POLICY } from "./privacyPolicyContent";
+import { useLanguage } from "../i18n/LanguageContext";
 
-const Section = ({ number, title, children }) => (
+const INLINE_PATTERN = /(\[[^\]]+\]\([^)]+\)|`[^`]+`)/g;
+
+function renderInline(text, keyPrefix) {
+  return text.split(INLINE_PATTERN).map((part, index) => {
+    const key = `${keyPrefix}-${index}`;
+
+    if (part.startsWith("`") && part.endsWith("`")) {
+      return <code key={key}>{part.slice(1, -1)}</code>;
+    }
+
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (link) {
+      const [, label, href] = link;
+      const external = /^https?:/i.test(href);
+      return (
+        <a
+          key={key}
+          href={href}
+          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        >
+          {label}
+        </a>
+      );
+    }
+
+    return part;
+  });
+}
+
+const Section = ({ number, title, paragraphs }) => (
   <section className="privacy-section">
-    <h5><span className="privacy-section__number">{number}</span>{title}</h5>
-    {children}
+    <h5>
+      <span className="privacy-section__number">{number}</span>
+      {title}
+    </h5>
+    {paragraphs.map((block, index) =>
+      Array.isArray(block) ? (
+        <ul key={index}>
+          {block.map((item, itemIndex) => (
+            <li key={itemIndex}>{renderInline(item, `${index}-${itemIndex}`)}</li>
+          ))}
+        </ul>
+      ) : (
+        <p key={index}>{renderInline(block, String(index))}</p>
+      )
+    )}
   </section>
 );
 
-const PrivacyPolicy = ({ show, onHide }) => (
-  <Modal className="privacy-modal" show={show} onHide={onHide} size="lg" centered scrollable>
-    <Modal.Header closeButton>
-      <div>
-        <Modal.Title>Privacy policy</Modal.Title>
-        <p className="privacy-subtitle mb-0">Authors Example · demonstration app</p>
-      </div>
-    </Modal.Header>
+const PrivacyPolicy = ({ show, onHide }) => {
+  const { language, setLanguage, t } = useLanguage();
+  const content = PRIVACY_POLICY[language];
+  const languageMeta =
+    PRIVACY_LANGUAGES.find((option) => option.code === language) || PRIVACY_LANGUAGES[0];
 
-    <Modal.Body>
-      <div className="privacy-callout">
-        <strong>Demo only.</strong> Use fake names, test email addresses and
-        sample content. Do not use or share real personal or sensitive data.
-      </div>
+  return (
+    <Modal className="privacy-modal" show={show} onHide={onHide} size="lg" centered scrollable>
+      <Modal.Header closeButton closeLabel={t("common.close")}>
+        <div>
+          <Modal.Title>{content.title}</Modal.Title>
+          <p className="privacy-subtitle mb-0">{content.subtitle}</p>
+        </div>
+      </Modal.Header>
 
-      <Section number="1" title="What this demo stores">
-        <ul>
-          <li>
-            <code>token</code> (localStorage) — the JWT from the auth backend.
-            It contains your user id, name and email, is signed but not
-            encrypted, and is removed on logout or expiry. Treat it like a
-            password.
-          </li>
-          <li>
-            <code>jwt_token</code> (cookie) — host-scoped, <code>path=/</code>,
-            <code> SameSite=Lax</code>, expires with the token. It shares a
-            sign-in session with <code>user-auth-react</code> only when both
-            apps are opened on the <strong>same hostname</strong>. Logging out
-            from either app clears it.
-          </li>
-          <li>
-            Author records — the name, email, location, GitHub and Twitter
-            handles and latest article you enter are stored in the demo
-            backend database.
-          </li>
-        </ul>
-      </Section>
+      <Modal.Body>
+        <div
+          className="privacy-language-switcher"
+          role="group"
+          aria-label={content.languageLabel}
+        >
+          {PRIVACY_LANGUAGES.map((option) => (
+            <button
+              key={option.code}
+              type="button"
+              aria-pressed={option.code === language}
+              onClick={() => setLanguage(option.code)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
 
-      <Section number="2" title="Who receives the data">
-        <p>
-          Login requests go to the auth backend via this app's <code>/auth</code>
-          proxy and author requests go to the authors API via <code>/api</code>.
-          Both run on the same server. There are no third-party analytics,
-          advertising or tracking services.
-        </p>
-      </Section>
+        <div className="privacy-content" lang={language} dir={languageMeta.dir}>
+          {content.translationNote && (
+            <p className="privacy-translation-note">{content.translationNote}</p>
+          )}
 
-      <Section number="3" title="Different hostnames">
-        <p>
-          Cookies are scoped to a host, not a port. If you switch between a LAN
-          IP, a Tailscale IP and a domain name, each is a separate session. Use
-          one hostname consistently for both apps to stay signed in across
-          them.
-        </p>
-      </Section>
+          <div className="privacy-callout">{content.demoNotice}</div>
 
-      <Section number="4" title="Your choices">
-        <p>
-          Delete authors you added with the Delete button, log out to clear
-          your session, and clear this site's browser storage and cookies at
-          any time. This demo provides no production guarantees, backups or
-          availability commitments.
-        </p>
-      </Section>
+          {content.sections.map((section, index) => (
+            <Section
+              key={section.title}
+              number={index + 1}
+              title={section.title}
+              paragraphs={section.paragraphs}
+            />
+          ))}
+        </div>
+      </Modal.Body>
 
-      <Section number="5" title="Contact">
-        <p>
-          abdoun79@gmail.com ·{' '}
-          <a href="https://github.com/abdoun">github.com/abdoun</a>
-        </p>
-      </Section>
-    </Modal.Body>
-
-    <Modal.Footer>
-      <Button variant="primary" onClick={onHide}>Got it</Button>
-    </Modal.Footer>
-  </Modal>
-);
+      <Modal.Footer>
+        <Button variant="primary" onClick={onHide}>
+          {content.close}
+        </Button>
+      </Modal.Footer>
+    </Modal>
+  );
+};
 
 export default PrivacyPolicy;

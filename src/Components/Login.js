@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { clearSharedToken } from './sharedToken';
 import { AUTH_API_URL } from '../config';
+import { useLanguage } from '../i18n/LanguageContext';
 
 async function loginUser(credentials) {
   const response = await fetch(`${AUTH_API_URL}/login`, {
@@ -15,7 +16,7 @@ async function loginUser(credentials) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.error || data.errors?.[0]?.msg || 'Login failed');
+    throw new Error(data.error || data.errors?.[0]?.msg || '');
   }
 
   return data.token ?? null;
@@ -25,6 +26,7 @@ async function loginUser(credentials) {
 const Login = ({setToken}) => {
   const navigate = useNavigate();
   const redirectTimer = useRef(null);
+  const { t } = useLanguage();
   let [email, setEmail] = useState();
   let [password, setPassword] = useState();
   let [error, setError] = useState(null);
@@ -54,54 +56,54 @@ const Login = ({setToken}) => {
         password
       });
       if (!token) {
-        throw new Error('Login failed: the server did not return a token');
+        throw new Error(t('login.noToken'));
       }
       setToken(token);
       setSuccess(true);
       redirectTimer.current = setTimeout(() => navigate('/authors'), 1500);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || t('login.failed'));
     }
   };
 
   if (loggedOut) {
-    return <Alert variant='success'>Logout</Alert>
+    return <Alert variant='success'>{t('login.logout')}</Alert>
   }
   return (
   <>
     {error && (
       <Alert variant='danger' className="login-error">
-        <Alert.Heading className="h6 mb-1">Couldn't sign in</Alert.Heading>
+        <Alert.Heading className="h6 mb-1">{t('login.errorHeading')}</Alert.Heading>
         <p className="mb-0">{error}</p>
       </Alert>
     )}
     {success && (
       <Alert variant='success' className="login-success">
-        <Alert.Heading className="h6 mb-1">Login successful</Alert.Heading>
-        <p className="mb-1">You are signed in. Taking you to the Authors page...</p>
+        <Alert.Heading className="h6 mb-1">{t('login.successHeading')}</Alert.Heading>
+        <p className="mb-1">{t('login.successText')}</p>
         <p className="mb-0 small">
-          <a href="/authors">Go to Authors now</a>
+          <a href="/authors">{t('login.goAuthors')}</a>
           {' · '}
-          <a href="/">Go to Home</a>
+          <a href="/">{t('login.goHome')}</a>
         </p>
       </Alert>
     )}
     {!success && <Form onSubmit={handleSubmit}>
         <Form.Group className="mb-3" controlId="formBasicEmail">
-          <Form.Label>Email address</Form.Label>
-          <Form.Control type="email" placeholder="Enter email" onChange={e => setEmail(e.target.value)} required />
+          <Form.Label>{t('login.emailLabel')}</Form.Label>
+          <Form.Control type="email" placeholder={t('login.emailPlaceholder')} onChange={e => setEmail(e.target.value)} required />
           <Form.Text className="text-muted">
-            We'll never share your email with anyone else.
+            {t('login.emailHelp')}
           </Form.Text>
         </Form.Group>
 
         <Form.Group className="mb-3" controlId="formBasicPassword">
-          <Form.Label>Password</Form.Label>
-          <Form.Control type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} required />
+          <Form.Label>{t('login.passwordLabel')}</Form.Label>
+          <Form.Control type="password" placeholder={t('login.passwordPlaceholder')} onChange={e => setPassword(e.target.value)} required />
         </Form.Group>
 
         <Button variant="primary" type="submit">
-          Submit
+          {t('login.submit')}
         </Button>
       </Form>}
   </>

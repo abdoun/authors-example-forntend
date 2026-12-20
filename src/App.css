@@ -64,6 +64,27 @@
   cursor: pointer;
 }
 
+.language-select {
+  margin: 0 2px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 20px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.language-select option {
+  background: #fff;
+  color: #212529;
+}
+
+.language-select:focus {
+  outline: 2px solid #ffc107;
+  outline-offset: 1px;
+}
+
 .App > .container {
   flex: 1;
   padding-top: 26px;
@@ -292,6 +313,93 @@
   border-radius: 4px;
   background: #f1f3f5;
   font-size: 0.85em;
+}
+
+.privacy-language-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.privacy-language-switcher button {
+  padding: 4px 12px;
+  border: 1px solid #ced4da;
+  border-radius: 999px;
+  background: #fff;
+  color: #282c34;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.privacy-language-switcher button:hover {
+  background: #f1f3f5;
+}
+
+.privacy-language-switcher button[aria-pressed="true"] {
+  border-color: #282c34;
+  background: #282c34;
+  color: #fff;
+}
+
+.privacy-content {
+  text-align: left;
+}
+
+.privacy-content[dir="rtl"] {
+  text-align: right;
+}
+
+.privacy-content[dir="rtl"] ul {
+  padding-right: 1.2rem;
+  padding-left: 0;
+}
+
+.privacy-content[dir="rtl"] .privacy-callout {
+  border-left: 0;
+  border-right: 4px solid #e0a800;
+}
+
+.privacy-translation-note {
+  margin-bottom: 14px;
+  color: #6c757d;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+/* Consent modal */
+.consent-modal .modal-content {
+  border-radius: 12px;
+}
+
+.consent-modal .modal-footer {
+  justify-content: space-between;
+}
+
+.consent-modal__link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #0d6efd;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Right-to-left layout */
+[dir="rtl"] .home-content,
+[dir="rtl"] .authors-container,
+[dir="rtl"] .demo-notice,
+[dir="rtl"] .loading-message {
+  text-align: right;
+}
+
+[dir="rtl"] .authors-table th,
+[dir="rtl"] .authors-table td {
+  text-align: right;
+}
+
+[dir="rtl"] .App-footer {
+  text-align: right;
 }
 
 /* Login messages */
